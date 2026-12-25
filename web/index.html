@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mode" content="server">
 <title>Protein structure comparison</title>
 <link rel="icon" href="data:,">
 <style>
@@ -11,7 +12,7 @@
 body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f7f7f6}
 main{max-width:1240px;margin:0 auto;padding:20px}
 h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
-p{margin:0}.muted{color:var(--muted)}
+p{margin:0}.muted{color:var(--muted)}a{color:#1b64be}
 header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:14px}
 form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 label.f{font-size:13px;color:var(--muted);display:grid;gap:3px}
@@ -48,7 +49,7 @@ svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
 <body><main>
 <header>
   <div><h1>Experimental vs. predicted protein structure</h1>
-  <p class="muted">Superposes the AlphaFold model on a PDB structure and measures the difference.</p></div>
+  <p class="muted">Superposes the AlphaFold model on a PDB structure and measures the difference. <a href="https://github.com/Ahmed-Saber-Mohammed/structural_project/blob/main/REPORT.md">Report</a> · <a href="https://github.com/Ahmed-Saber-Mohammed/structural_project">Code</a></p></div>
   <form id="form">
     <label class="f">UniProt accession<input type="text" id="uniprot" value="P69441" required></label>
     <label class="f">PDB ID : chain<input type="text" id="pdb" value="4AKE:A" required></label>
@@ -102,18 +103,41 @@ const f=(x,n=2)=>x.toFixed(n);
 const cells=(tag,row)=>{const tr=document.createElement("tr");for(const c of row){const e=document.createElement(tag);e.textContent=c;tr.append(e)}return tr};
 const table=(el,head,rows)=>el.replaceChildren(cells("th",head),...rows.map(r=>cells("td",r)));
 
+const STATIC=$('meta[name=mode]').content==="static";
+async function compareOnServer(u,p){
+  const r=await fetch("api/compare?"+new URLSearchParams({uniprot:u,experimental:p})),j=await r.json();
+  if(!r.ok)throw new Error(j.error);
+  return j;
+}
+// Published site: examples are precomputed; anything else runs the Python code in a web worker.
+let worker=null,jobs={},jobId=0;
+async function compareHere(u,p,say){
+  u=u.toUpperCase();
+  let [pdb,chain]=p.split(":");pdb=pdb.trim().toUpperCase();chain=(chain||"").trim()||"A";
+  if(all("[data-u]").some(b=>b.dataset.u===u&&b.dataset.p===pdb+":"+chain)){
+    const r=await fetch(`examples/${u}_${pdb}_${chain}.json`);
+    if(r.ok)return r.json();
+  }
+  if(!worker){
+    worker=new Worker("worker.js",{type:"module"});
+    worker.onmessage=({data:m})=>{const j=jobs[m.id];if(!j)return;
+      if(m.say)return j.say(m.say);
+      delete jobs[m.id];m.error?j.no(new Error(m.error)):j.ok(JSON.parse(m.result))};
+    worker.onerror=()=>{for(const j of Object.values(jobs))j.no(new Error("Python could not start in this browser. Try a current version of Chrome, Firefox or Safari."));jobs={};worker=null};
+  }
+  return new Promise((ok,no)=>{const id=++jobId;jobs[id]={ok,no,say};worker.postMessage({id,uniprot:u,pdb,chain})});
+}
+
 async function load(u,p){
   const id=++req,st=$("#status");
   $("#uniprot").value=u;$("#pdb").value=p;
   st.className="muted";st.textContent="Comparing… a new protein is downloaded first.";
   $(".go").disabled=true;
   try{
-    const r=await fetch("api/compare?"+new URLSearchParams({uniprot:u,experimental:p}));
-    const j=await r.json();
+    const j=await (STATIC?compareHere:compareOnServer)(u,p,t=>{if(id===req)st.textContent=t});
     if(id!==req)return;
-    if(!r.ok)throw new Error(j.error);
     D=j;st.textContent="";show();
-  }catch(e){if(id===req){st.className="err";st.textContent=e instanceof TypeError?"The local server is not responding. Start it again with: uv run python app.py":e.message;
+  }catch(e){if(id===req){st.className="err";st.textContent=!STATIC&&e instanceof TypeError?"The local server is not responding. Start it again with: uv run python app.py":e.message;
     $("#result").hidden=true}}
   finally{if(id===req)$(".go").disabled=false}
 }

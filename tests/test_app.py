@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import app
+from strucomp import fetch
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -34,7 +35,7 @@ def test_ui_numbers_match_the_pipeline(url):
 @pytest.mark.parametrize("query", ["uniprot=../x&experimental=4AKE:A", "uniprot=P69441&experimental=../../etc",
                                    ""])
 def test_bad_ids_are_rejected(url, query, monkeypatch):
-    monkeypatch.setattr(app.fetch, "_get", lambda u: pytest.fail("must not download"))
+    monkeypatch.setattr(fetch, "_get", lambda u: pytest.fail("must not download"))
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(f"{url}/api/compare?{query}")
     assert e.value.code == 400

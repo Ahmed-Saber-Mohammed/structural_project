@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 RCSB = "https://files.rcsb.org/download/{}.cif"
@@ -30,14 +29,15 @@ def experimental(pdb_id: str, data: Path) -> Path:
     return _cached(data / f"{pdb_id.upper()}.cif", RCSB.format(pdb_id.upper()))
 
 
-def predicted(uniprot: str, data: Path) -> dict:
-    """Returns {"cif": path, "pae": path, "meta": dict} for the full-length AlphaFold DB model."""
+def predicted(uniprot: str, data: Path, with_pae: bool = True) -> dict:
+    """Returns {"cif": path, "pae": path or None, "meta": dict} for the AlphaFold DB model."""
     if not re.fullmatch(r"[A-Z0-9]{6,10}", uniprot):
         raise ValueError(f"{uniprot!r} is not a UniProt accession")
     entries = json.loads(_cached(data / f"AF-{uniprot}-meta.json", AFDB.format(uniprot)).read_text())
     # The API may also list isoforms; keep the canonical entry.
     meta = next((e for e in entries if e.get("uniprotAccession") == uniprot), entries[0])
-    with ThreadPoolExecutor(2) as pool:
-        cif = pool.submit(_cached, data / f"AF-{uniprot}.cif", meta["cifUrl"])
-        pae = pool.submit(_cached, data / f"AF-{uniprot}-pae.json", meta["paeDocUrl"])
-        return {"cif": cif.result(), "pae": pae.result(), "meta": meta}
+    return {
+        "cif": _cached(data / f"AF-{uniprot}.cif", meta["cifUrl"]),
+        "pae": _cached(data / f"AF-{uniprot}-pae.json", meta["paeDocUrl"]) if with_pae else None,
+        "meta": meta,
+    }

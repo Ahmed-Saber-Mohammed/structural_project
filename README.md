@@ -2,6 +2,8 @@
 
 Compares a PDB structure with its AlphaFold DB model: superposition, RMSD, per-residue and per-domain differences, and aligned structure images. The worked example is *E. coli* adenylate kinase; the findings are in [REPORT.md](REPORT.md).
 
+**Live site: https://ahmed-saber-mohammed.github.io/structural_project/**
+
 ## Run
 
 Needs [uv](https://docs.astral.sh/uv/).
@@ -17,6 +19,8 @@ uv run python app.py
 ```
 
 This opens http://localhost:8765 with a 3D view, the results and a form for comparing other proteins. Stop it with Ctrl+C. It runs only on this computer.
+
+The live site is the same page without a server: `build_site.py` packs the Python code, and Pyodide runs it in the visitor's browser. Every push to `main` tests and republishes it.
 
 ### Command line
 
@@ -45,6 +49,7 @@ For per-domain results, copy `config/adenylate_kinase.json`, edit it and pass it
 | Path | Contents |
 |---|---|
 | `app.py`, `web/` | Web page and its local server (3D view by 3Dmol.js) |
+| `build_site.py`, `browser/` | Builds the live site; file parser without gemmi and the web worker |
 | `run.py` | Runs the whole pipeline |
 | `strucomp/fetch.py` | Downloads from RCSB PDB and AlphaFold DB |
 | `strucomp/structures.py` | Cleans a file down to one protein chain |
