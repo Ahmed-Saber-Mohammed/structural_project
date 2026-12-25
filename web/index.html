@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein structure comparison</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#191919;--muted:#666;--line:#e2e2e2;--blue:#257de0;--orange:#f47230}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f7f7f6}
+main{max-width:1240px;margin:0 auto;padding:20px}
+h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+p{margin:0}.muted{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:14px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label.f{font-size:13px;color:var(--muted);display:grid;gap:3px}
+input[type=text]{font:inherit;padding:7px 9px;width:120px;border:1px solid #bbb;border-radius:6px;background:#fff}
+button{font:inherit;padding:7px 13px;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:#777}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--ink);border-color:var(--ink);color:#fff}
+button[aria-pressed=true]{background:#e6f0fc;border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+#viewer{position:relative;height:460px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:8px;font-size:14px}
+.bar>div{display:flex;gap:6px;align-items:center}.bar button{padding:4px 9px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ramp{display:inline-block;width:110px;height:10px;border-radius:3px;margin:0 6px;vertical-align:-1px}
+.big{font-size:40px;font-weight:600;line-height:1.1}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}dt{color:var(--muted)}
+.wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+#status{min-height:22px;margin-bottom:8px}#status.err{color:#b3261e}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
+#read{min-height:21px;font-size:14px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#viewer{height:360px}}
+</style>
+</head>
+<body><main>
+<header>
+  <div><h1>Experimental vs. predicted protein structure</h1>
+  <p class="muted">Superposes the AlphaFold model on a PDB structure and measures the difference.</p></div>
+  <form id="form">
+    <label class="f">UniProt accession<input type="text" id="uniprot" value="P69441" required></label>
+    <label class="f">PDB ID : chain<input type="text" id="pdb" value="4AKE:A" required></label>
+    <button class="go">Compare</button>
+  </form>
+</header>
+<div class="examples"><span class="muted">Examples:</span>
+  <button data-u="P69441" data-p="4AKE:A">Adenylate kinase, open</button>
+  <button data-u="P69441" data-p="1AKE:A">Adenylate kinase, closed</button>
+  <button data-u="P0CG48" data-p="1UBQ:A">Ubiquitin</button></div>
+<p id="status" role="status"></p>
+<div class="grid" id="result" hidden>
+  <section class="box">
+    <div class="bar">
+      <div role="group" aria-label="Superpose on"><span class="muted">Superpose on</span>
+        <button data-fit="core">Rigid core</button><button data-fit="global">All residues</button></div>
+      <div role="group" aria-label="Colour by"><span class="muted">Colour by</span>
+        <button data-color="structure">Structure</button><button data-color="deviation">Distance</button><button data-color="plddt">Confidence</button></div>
+      <div><label><input type="checkbox" id="showExp" checked> Experimental</label>
+        <label><input type="checkbox" id="showPred" checked> AlphaFold</label></div>
+    </div>
+    <div id="viewer"></div>
+    <div class="key" id="key"></div>
+  </section>
+  <section class="box">
+    <h2 id="name"></h2><p class="muted" id="sub"></p>
+    <p class="muted" style="margin-top:14px">Cα RMSD, all residues</p>
+    <p class="big" id="rmsd"></p>
+    <dl id="stats"></dl>
+  </section>
+  <section class="box wide">
+    <h2>Distance between matching residues</h2>
+    <p id="read" class="muted"></p>
+    <svg id="chart" viewBox="0 0 1160 250" role="img" aria-label="Cα distance per residue"></svg>
+  </section>
+  <section class="box wide" id="domBox"><h2>Domains: moved, or a different shape?</h2>
+    <div class="scroll"><table id="dom"></table></div></section>
+  <section class="box wide"><h2>Regions more than 3 Å apart after the core fit</h2>
+    <div class="scroll"><table id="reg"></table></div></section>
+</div>
+</main>
+<script src="3Dmol-min.js"></script>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const BLUE="#257de0",ORANGE="#f47230",HINT="Move over the chart to locate a residue in the 3D view.";
+let D=null,fit="core",color="structure",viewer=null,models={},marks=[],req=0;
+const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");
+const devColor=d=>{const t=Math.min(d/15,1);return t<.5?mix("#e3e3e3",ORANGE,t*2):mix(ORANGE,"#9c1c1c",t*2-1)};
+const confColor=p=>p>=90?"#0f4a96":p>=70?"#6aabf1":p>=50?"#f2a600":"#ec4647";
+const f=(x,n=2)=>x.toFixed(n);
+const cells=(tag,row)=>{const tr=document.createElement("tr");for(const c of row){const e=document.createElement(tag);e.textContent=c;tr.append(e)}return tr};
+const table=(el,head,rows)=>el.replaceChildren(cells("th",head),...rows.map(r=>cells("td",r)));
+
+async function load(u,p){
+  const id=++req,st=$("#status");
+  $("#uniprot").value=u;$("#pdb").value=p;
+  st.className="muted";st.textContent="Comparing… a new protein is downloaded first.";
+  $(".go").disabled=true;
+  try{
+    const r=await fetch("api/compare?"+new URLSearchParams({uniprot:u,experimental:p}));
+    const j=await r.json();
+    if(id!==req)return;
+    if(!r.ok)throw new Error(j.error);
+    D=j;st.textContent="";show();
+  }catch(e){if(id===req){st.className="err";st.textContent=e instanceof TypeError?"The local server is not responding. Start it again with: uv run python app.py":e.message;
+    $("#result").hidden=true}}
+  finally{if(id===req)$(".go").disabled=false}
+}
+function show(){
+  const s=D.summary;$("#result").hidden=false;
+  $("#name").textContent=D.protein;
+  $("#sub").textContent=[D.organism,`AlphaFold ${D.uniprot} vs ${D.experimental}`].filter(Boolean).join(" · ");
+  $("#rmsd").textContent=f(s.rmsd_ca)+" Å";
+  $("#stats").replaceChildren(...[["Residues compared",s.n_paired+(D.n_model>s.n_paired?` of ${D.n_model} in the model`:"")],["Sequence identity",f(s.identity*100,0)+"%"],
+    ["Backbone RMSD",f(s.rmsd_backbone)+" Å"],["All-atom RMSD",f(s.rmsd_all_atom)+" Å"],
+    [`Rigid-core RMSD (${s.core_n} residues)`,f(s.core_rmsd_ca)+" Å"],["lDDT-Cα (0–1, higher is closer)",f(s.lddt_ca,3)],
+    ["TM-score (0–1, higher is closer)",f(s.tm_score,3)],["Mean AlphaFold confidence",f(D.mean_plddt,1)+" / 100"]]
+    .flatMap(([k,v])=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;return[a,b]}));
+  const dom=Object.entries(s.domains);$("#domBox").hidden=!dom.length;
+  table($("#dom"),["Domain","Residues","RMSD after core fit (Å)","RMSD fitted alone (Å)","Extra rotation"],
+    dom.map(([k,v])=>[k,v.n,f(v.rmsd_after_core_fit),f(v.rmsd_own_fit),f(v.rotation_deg,1)+"°"]));
+  table($("#reg"),["Residues","Length","Mean distance (Å)","Largest (Å)","At residue"],
+    s.regions.length?s.regions.map(g=>[`${g.start}–${g.end}`,g.length,f(g.mean,1),f(g.max,1),g.peak_residue]):[["None","","","",""]]);
+  if(!viewer)viewer=$3Dmol.createViewer($("#viewer"),{backgroundColor:"white"});
+  viewer.removeAllModels();viewer.removeAllShapes();marks=[];models={};
+  for(const k of["exp","global","core"])models[k]=viewer.addModel(D.pdb[k],"pdb");
+  style();viewer.resize();viewer.zoomTo();viewer.zoom(1.25);viewer.render();chart();
+}
+function style(){
+  all("[data-fit]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fit===fit));
+  all("[data-color]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.color===color));
+  const R=D.residues,by={};R.number.forEach((n,i)=>by[n]=color==="deviation"?devColor(R[fit][i]):confColor(R.plddt[i]));
+  const plain=color==="structure";
+  models.exp.setStyle({},$("#showExp").checked?{cartoon:plain?{color:BLUE}:{color:"#bdbdbd",opacity:.55}}:{});
+  for(const k of["global","core"])models[k].setStyle({},k===fit&&$("#showPred").checked?{cartoon:plain?{color:ORANGE}:{colorfunc:a=>by[a.resi]||"#cccccc"}}:{});
+  viewer.render();
+  const sw=(c,t)=>`<span><i class="sw" style="background:${c}"></i>${t}</span>`;
+  $("#key").innerHTML=(plain?sw(BLUE,"Experimental")+sw(ORANGE,"AlphaFold"):sw("#bdbdbd","Experimental"))+
+    (color==="deviation"?`<span>AlphaFold, distance: 0 Å<i class="ramp" style="background:linear-gradient(90deg,#e3e3e3,${ORANGE},#9c1c1c)"></i>15 Å or more</span>`:"")+
+    (color==="plddt"?sw("#0f4a96","AlphaFold, pLDDT 90+")+sw("#6aabf1","70–90")+sw("#f2a600","50–70")+sw("#ec4647","below 50"):"")+
+    "<span>Drag to rotate, scroll to zoom</span>";
+}
+function chart(){
+  const R=D.residues,n=R.number,d=R[fit],W=1160,H=250,L=44,B=34,T=20,x0=n[0],x1=n.at(-1);
+  const top=Math.max(4,...R.global,...R.core)*1.1;
+  const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-10),Y=v=>H-B-v/top*(H-B-T);
+  const step=[1,2,5,10,20,50].find(s=>top/s<=6)||100,xs=[5,10,25,50,100,200,500].find(s=>(x1-x0)/s<=12)||1000;
+  let h="";
+  for(const [k,rs] of Object.entries(D.domains))if(k!=="CORE")for(const [a,b] of rs)
+    h+=`<rect x="${X(a)}" y="${T}" width="${X(b)-X(a)}" height="${H-B-T}" fill="#f1f1f1"/><text x="${(X(a)+X(b))/2}" y="${T-6}" text-anchor="middle">${k}</text>`;
+  for(let v=0;v<=top;v+=step)h+=`<line x1="${L}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?"#e7e7e7":"#c2c2c2"}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs)h+=`<text x="${X(v)}" y="${H-B+17}" text-anchor="middle">${v}</text>`;
+  const path=n.map((v,i)=>(i&&v===n[i-1]+1?"L":"M")+X(v).toFixed(1)+" "+Y(d[i]).toFixed(1)).join("");
+  h+=`<text x="${L}" y="11">Å</text><text x="${(L+W)/2}" y="${H-2}" text-anchor="middle">Residue number</text>
+    <path d="${path}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>
+    <g id="cur" visibility="hidden"><line y1="${T}" y2="${H-B}" stroke="#666"/><circle r="5" fill="${BLUE}" stroke="#fff" stroke-width="2"/></g>`;
+  const svg=$("#chart");svg.innerHTML=h;$("#read").textContent=HINT;
+  svg.onpointermove=e=>{
+    const b=svg.getBoundingClientRect(),v=x0+((e.clientX-b.left)/b.width*W-L)/(W-L-10)*(x1-x0);
+    let i=0;n.forEach((q,k)=>{if(Math.abs(q-v)<Math.abs(n[i]-v))i=k});
+    const g=$("#cur");g.setAttribute("visibility","visible");
+    g.children[0].setAttribute("x1",X(n[i]));g.children[0].setAttribute("x2",X(n[i]));
+    g.children[1].setAttribute("cx",X(n[i]));g.children[1].setAttribute("cy",Y(d[i]));
+    $("#read").textContent=`Residue ${R.aa[i]}${n[i]}: ${f(d[i],1)} Å apart, AlphaFold confidence ${f(R.plddt[i],0)}`;
+    mark(i);
+  };
+  svg.onpointerleave=()=>{$("#cur").setAttribute("visibility","hidden");$("#read").textContent=HINT;mark(-1)};
+}
+let marked=-1;
+function mark(i){
+  if(i===marked)return;marked=i;
+  marks.forEach(s=>viewer.removeShape(s));marks=[];
+  if(i>=0){
+    const a=models.exp.selectedAtoms({resi:D.residues.exp_number[i],atom:"CA"})[0],b=models[fit].selectedAtoms({resi:D.residues.number[i],atom:"CA"})[0];
+    if(a&&b)marks=[viewer.addSphere({center:a,radius:1.3,color:BLUE}),viewer.addSphere({center:b,radius:1.3,color:ORANGE}),
+      viewer.addCylinder({start:a,end:b,radius:.25,color:"#191919"})];
+  }
+  viewer.render();
+}
+$("#form").onsubmit=e=>{e.preventDefault();load($("#uniprot").value.trim(),$("#pdb").value.trim())};
+all("[data-u]").forEach(b=>b.onclick=()=>load(b.dataset.u,b.dataset.p));
+all("[data-fit]").forEach(b=>b.onclick=()=>{fit=b.dataset.fit;style();chart()});
+all("[data-color]").forEach(b=>b.onclick=()=>{color=b.dataset.color;style()});
+$("#showExp").onchange=$("#showPred").onchange=()=>style();
+addEventListener("resize",()=>viewer&&viewer.resize());
+load("P69441","4AKE:A");
+</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "protein": "Adenylate kinase (E. coli)",
+  "uniprot": "P69441",
+  "experimental": "4AKE:A",
+  "others": ["4AKE:B", "1AKE:A"],
+  "labels": {
+    "4AKE:A": "open form, no ligand",
+    "4AKE:B": "open form, second copy in the crystal",
+    "1AKE:A": "closed form, inhibitor Ap5A bound"
+  },
+  "domains": {
+    "CORE": [[1, 29], [60, 121], [160, 214]],
+    "NMP": [[30, 59]],
+    "LID": [[122, 159]]
+  }
+}

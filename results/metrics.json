@@ -1,0 +1,286 @@
+{
+  "protein": "Adenylate kinase (E. coli)",
+  "uniprot": "P69441",
+  "alphafold_version": 6,
+  "mean_plddt": 95.91714955267506,
+  "min_plddt": 87.87999725341797,
+  "spearman_plddt_deviation": -0.3808253563983334,
+  "mean_pae_by_domain": {
+    "CORE->CORE": 2.4152279977481705,
+    "CORE->NMP": 3.2815068493150683,
+    "CORE->LID": 4.313266041816871,
+    "NMP->CORE": 3.5703196347031962,
+    "NMP->NMP": 1.6744444444444444,
+    "NMP->LID": 4.866666666666666,
+    "LID->CORE": 4.607065609228551,
+    "LID->NMP": 4.337719298245614,
+    "LID->LID": 1.721606648199446
+  },
+  "comparisons": [
+    {
+      "name": "AlphaFold vs 4AKE:A",
+      "n_mobile": 214,
+      "n_target": 214,
+      "n_paired": 214,
+      "identity": 1.0,
+      "residue_range": [
+        1,
+        214
+      ],
+      "rmsd_ca": 7.200427180556853,
+      "rmsd_backbone": 7.226274525424915,
+      "rmsd_all_atom": 7.270686359106385,
+      "core_n": 111,
+      "core_rmsd_ca": 0.9377404870383251,
+      "rmsd_ca_after_core_fit": 8.238613002658878,
+      "median_deviation_core_fit": 1.7736847262934425,
+      "lddt_ca": 0.8506644518272425,
+      "tm_score": 0.6852482609509324,
+      "regions": [
+        {
+          "start": 32,
+          "end": 67,
+          "length": 36,
+          "mean": 10.085193241903358,
+          "max": 18.115396516947218,
+          "peak_residue": 55
+        },
+        {
+          "start": 118,
+          "end": 164,
+          "length": 47,
+          "mean": 13.063849229076407,
+          "max": 24.473492589294693,
+          "peak_residue": 149
+        }
+      ],
+      "domains": {
+        "CORE": {
+          "n": 146,
+          "rmsd_own_fit": 1.8828121316953903,
+          "rmsd_after_core_fit": 1.9565364830327425,
+          "rotation_deg": 2.122092790635406
+        },
+        "NMP": {
+          "n": 30,
+          "rmsd_own_fit": 1.1323735936685089,
+          "rmsd_after_core_fit": 11.902574753606919,
+          "rotation_deg": 50.63106700397181
+        },
+        "LID": {
+          "n": 38,
+          "rmsd_own_fit": 0.6202205996015782,
+          "rmsd_after_core_fit": 15.99026313605294,
+          "rotation_deg": 52.98555640681267
+        }
+      }
+    },
+    {
+      "name": "AlphaFold vs 4AKE:B",
+      "n_mobile": 214,
+      "n_target": 214,
+      "n_paired": 214,
+      "identity": 1.0,
+      "residue_range": [
+        1,
+        214
+      ],
+      "rmsd_ca": 6.954633393651765,
+      "rmsd_backbone": 6.976271517892381,
+      "rmsd_all_atom": 7.043363455140767,
+      "core_n": 112,
+      "core_rmsd_ca": 0.9677210269338616,
+      "rmsd_ca_after_core_fit": 7.881641695654082,
+      "median_deviation_core_fit": 1.8236705705109117,
+      "lddt_ca": 0.8542408726625111,
+      "tm_score": 0.6893008712158045,
+      "regions": [
+        {
+          "start": 32,
+          "end": 67,
+          "length": 36,
+          "mean": 9.783446061816498,
+          "max": 17.88037048434067,
+          "peak_residue": 55
+        },
+        {
+          "start": 118,
+          "end": 164,
+          "length": 47,
+          "mean": 12.383532345055366,
+          "max": 23.359736721330403,
+          "peak_residue": 149
+        }
+      ],
+      "domains": {
+        "CORE": {
+          "n": 146,
+          "rmsd_own_fit": 1.886131530765807,
+          "rmsd_after_core_fit": 1.9589803163838846,
+          "rotation_deg": 1.931593562995224
+        },
+        "NMP": {
+          "n": 30,
+          "rmsd_own_fit": 1.2450597418971534,
+          "rmsd_after_core_fit": 11.493257378534006,
+          "rotation_deg": 48.643447993176046
+        },
+        "LID": {
+          "n": 38,
+          "rmsd_own_fit": 0.8236879649657087,
+          "rmsd_after_core_fit": 15.192276347610441,
+          "rotation_deg": 52.44276381174122
+        }
+      }
+    },
+    {
+      "name": "AlphaFold vs 1AKE:A",
+      "n_mobile": 214,
+      "n_target": 214,
+      "n_paired": 214,
+      "identity": 1.0,
+      "residue_range": [
+        1,
+        214
+      ],
+      "rmsd_ca": 0.7487068256538945,
+      "rmsd_backbone": 0.7638987717320289,
+      "rmsd_all_atom": 1.1668880578740979,
+      "core_n": 209,
+      "core_rmsd_ca": 0.5705390534213883,
+      "rmsd_ca_after_core_fit": 0.758559429669726,
+      "median_deviation_core_fit": 0.4347523585142745,
+      "lddt_ca": 0.952252693437806,
+      "tm_score": 0.9834769227796726,
+      "regions": [
+        {
+          "start": 45,
+          "end": 47,
+          "length": 3,
+          "mean": 3.6865013358064522,
+          "max": 4.018554445766673,
+          "peak_residue": 46
+        }
+      ],
+      "domains": {
+        "CORE": {
+          "n": 146,
+          "rmsd_own_fit": 0.485063967025276,
+          "rmsd_after_core_fit": 0.5078741259988883,
+          "rotation_deg": 0.654314883347246
+        },
+        "NMP": {
+          "n": 30,
+          "rmsd_own_fit": 1.107324238538897,
+          "rmsd_after_core_fit": 1.4636289955400545,
+          "rotation_deg": 5.6183690209845984
+        },
+        "LID": {
+          "n": 38,
+          "rmsd_own_fit": 0.5113073332161793,
+          "rmsd_after_core_fit": 0.7471575191481009,
+          "rotation_deg": 3.772352385733402
+        }
+      }
+    },
+    {
+      "name": "4AKE:B vs 4AKE:A",
+      "n_mobile": 214,
+      "n_target": 214,
+      "n_paired": 214,
+      "identity": 1.0,
+      "residue_range": [
+        1,
+        214
+      ],
+      "rmsd_ca": 0.6071651204728687,
+      "rmsd_backbone": 0.6322498025729918,
+      "rmsd_all_atom": 0.8908227865591404,
+      "core_n": 212,
+      "core_rmsd_ca": 0.574370228255528,
+      "rmsd_ca_after_core_fit": 0.6084785656456062,
+      "median_deviation_core_fit": 0.40610080780649327,
+      "lddt_ca": 0.9833887043189369,
+      "tm_score": 0.9880256923510343,
+      "regions": [],
+      "domains": {
+        "CORE": {
+          "n": 146,
+          "rmsd_own_fit": 0.2505542433818436,
+          "rmsd_after_core_fit": 0.3921317868454479,
+          "rotation_deg": 1.2742458680211666
+        },
+        "NMP": {
+          "n": 30,
+          "rmsd_own_fit": 0.34051786281412205,
+          "rmsd_after_core_fit": 0.8118970780497589,
+          "rotation_deg": 4.704969064634789
+        },
+        "LID": {
+          "n": 38,
+          "rmsd_own_fit": 0.4584796029527341,
+          "rmsd_after_core_fit": 0.9868522783442698,
+          "rotation_deg": 6.157272123070561
+        }
+      }
+    },
+    {
+      "name": "1AKE:A vs 4AKE:A",
+      "n_mobile": 214,
+      "n_target": 214,
+      "n_paired": 214,
+      "identity": 1.0,
+      "residue_range": [
+        1,
+        214
+      ],
+      "rmsd_ca": 7.130700152775837,
+      "rmsd_backbone": 7.154454233763211,
+      "rmsd_all_atom": 7.191266531216999,
+      "core_n": 112,
+      "core_rmsd_ca": 1.0828369568713017,
+      "rmsd_ca_after_core_fit": 8.24026318400482,
+      "median_deviation_core_fit": 1.726663407346631,
+      "lddt_ca": 0.8441860465116279,
+      "tm_score": 0.6797594442922947,
+      "regions": [
+        {
+          "start": 32,
+          "end": 67,
+          "length": 36,
+          "mean": 9.538460135383737,
+          "max": 18.015926260493814,
+          "peak_residue": 55
+        },
+        {
+          "start": 117,
+          "end": 166,
+          "length": 50,
+          "mean": 12.802642361837146,
+          "max": 24.71216282322107,
+          "peak_residue": 149
+        }
+      ],
+      "domains": {
+        "CORE": {
+          "n": 146,
+          "rmsd_own_fit": 1.9750535472964543,
+          "rmsd_after_core_fit": 2.076816173622317,
+          "rotation_deg": 2.5412321653433008
+        },
+        "NMP": {
+          "n": 30,
+          "rmsd_own_fit": 1.576048702956372,
+          "rmsd_after_core_fit": 11.192812658151949,
+          "rotation_deg": 44.65234646701078
+        },
+        "LID": {
+          "n": 38,
+          "rmsd_own_fit": 0.47065587468127834,
+          "rmsd_after_core_fit": 16.337654911217378,
+          "rotation_deg": 54.24801902881629
+        }
+      }
+    }
+  ]
+}
