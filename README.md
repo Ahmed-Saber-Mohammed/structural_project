@@ -4,6 +4,8 @@ Compares a PDB structure with its AlphaFold DB model: superposition, RMSD, per-r
 
 **Live site: https://ahmed-saber-mohammed.github.io/structural_project/**
 
+**New to the topic?** Read the [beginner's guide in English and Arabic (PDF)](docs/Beginner_Guide_EN_AR.pdf) · [دليل المبتدئين بالعربية والإنجليزية](docs/Beginner_Guide_EN_AR.pdf)
+
 ## Run
 
 Needs [uv](https://docs.astral.sh/uv/).
